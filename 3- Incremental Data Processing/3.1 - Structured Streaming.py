@@ -1,9 +1,18 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "5"
+# ///
 # MAGIC %md-sandbox
 # MAGIC
 # MAGIC <div  style="text-align: center; line-height: 0; padding-top: 9px;">
 # MAGIC   <img src="https://raw.githubusercontent.com/derar-alhussein/Databricks-Certified-Data-Engineer-Associate/main/Includes/images/bookstore_schema.png" alt="Databricks Learning" style="width: 600">
 # MAGIC </div>
+
+# COMMAND ----------
+
+# MAGIC %md
+# MAGIC **Important:** Please use Classic Compute, instead of Serverless Compute, to ensure full Structured Streaming compatibility.
 
 # COMMAND ----------
 
@@ -54,9 +63,9 @@
 # COMMAND ----------
 
 # MAGIC %sql
-# MAGIC  SELECT * 
-# MAGIC  FROM books_streaming_tmp_vw
-# MAGIC  ORDER BY author
+# MAGIC SELECT * 
+# MAGIC FROM books_streaming_tmp_vw
+# MAGIC ORDER BY author
 
 # COMMAND ----------
 
@@ -79,8 +88,8 @@
       .writeStream  
       .trigger(processingTime='4 seconds')
       .outputMode("complete")
-      .option("checkpointLocation", "dbfs:/mnt/demo/author_counts_checkpoint")
-      .table("author_counts")
+      .option("checkpointLocation", f"{checkpoints_bookstore}/author_counts")
+      .toTable("author_counts")
 )
 
 # COMMAND ----------
@@ -121,8 +130,8 @@
       .writeStream           
       .trigger(availableNow=True)
       .outputMode("complete")
-      .option("checkpointLocation", "dbfs:/mnt/demo/author_counts_checkpoint")
-      .table("author_counts")
+      .option("checkpointLocation", f"{checkpoints_bookstore}/author_counts")
+      .toTable("author_counts")
       .awaitTermination()
 )
 

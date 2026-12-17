@@ -1,9 +1,18 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # MAGIC %md-sandbox
 # MAGIC
 # MAGIC <div  style="text-align: center; line-height: 0; padding-top: 9px;">
 # MAGIC   <img src="https://raw.githubusercontent.com/derar-alhussein/Databricks-Certified-Data-Engineer-Associate/main/Includes/images/bookstore_schema.png" alt="Databricks Learning" style="width: 600">
 # MAGIC </div>
+
+# COMMAND ----------
+
+# MAGIC %md
+# MAGIC **Important:** Please use Classic Compute, instead of Serverless Compute, to ensure full Structured Streaming compatibility.
 
 # COMMAND ----------
 
@@ -31,11 +40,11 @@ display(files)
 (spark.readStream
         .format("cloudFiles")
         .option("cloudFiles.format", "parquet")
-        .option("cloudFiles.schemaLocation", "dbfs:/mnt/demo/orders_checkpoint")
+        .option("cloudFiles.schemaLocation", f"{checkpoints_bookstore}/orders")
         .load(f"{dataset_bookstore}/orders-raw")
       .writeStream
-        .option("checkpointLocation", "dbfs:/mnt/demo/orders_checkpoint")
-        .table("orders_updates")
+        .option("checkpointLocation", f"{checkpoints_bookstore}/orders")
+        .toTable("orders_updates")
 )
 
 # COMMAND ----------
@@ -87,9 +96,14 @@ display(files)
 
 # COMMAND ----------
 
+# MAGIC %md
+# MAGIC First, stop the above stream
+
+# COMMAND ----------
+
 # MAGIC %sql
 # MAGIC DROP TABLE orders_updates
 
 # COMMAND ----------
 
-dbutils.fs.rm("dbfs:/mnt/demo/orders_checkpoint", True)
+dbutils.fs.rm(f"{checkpoints_bookstore}/orders", True)

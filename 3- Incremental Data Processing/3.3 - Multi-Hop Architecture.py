@@ -1,9 +1,18 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # MAGIC %md-sandbox
 # MAGIC
 # MAGIC <div  style="text-align: center; line-height: 0; padding-top: 9px;">
 # MAGIC   <img src="https://raw.githubusercontent.com/derar-alhussein/Databricks-Certified-Data-Engineer-Associate/main/Includes/images/bookstore_schema.png" alt="Databricks Learning" style="width: 600">
 # MAGIC </div>
+
+# COMMAND ----------
+
+# MAGIC %md
+# MAGIC **Important:** Please use Classic Compute, instead of Serverless Compute, to ensure full Structured Streaming compatibility.
 
 # COMMAND ----------
 
@@ -13,7 +22,7 @@
 
 # MAGIC %md
 # MAGIC
-# MAGIC ## Exploring The Source dDirectory
+# MAGIC ## Exploring The Source Directory
 
 # COMMAND ----------
 
@@ -31,7 +40,7 @@ display(files)
 (spark.readStream
     .format("cloudFiles")
     .option("cloudFiles.format", "parquet")
-    .option("cloudFiles.schemaLocation", "dbfs:/mnt/demo/checkpoints/orders_raw")
+    .option("cloudFiles.schemaLocation", f"{checkpoints_bookstore}/orders_raw")
     .load(f"{dataset_bookstore}/orders-raw")
     .createOrReplaceTempView("orders_raw_temp"))
 
@@ -64,9 +73,9 @@ display(files)
 (spark.table("orders_tmp")
       .writeStream
       .format("delta")
-      .option("checkpointLocation", "dbfs:/mnt/demo/checkpoints/orders_bronze")
+      .option("checkpointLocation", f"{checkpoints_bookstore}/orders_bronze")
       .outputMode("append")
-      .table("orders_bronze"))
+      .toTable("orders_bronze"))
 
 # COMMAND ----------
 
@@ -122,9 +131,9 @@ load_new_data()
 (spark.table("orders_enriched_tmp")
       .writeStream
       .format("delta")
-      .option("checkpointLocation", "dbfs:/mnt/demo/checkpoints/orders_silver")
+      .option("checkpointLocation",  f"{checkpoints_bookstore}/orders_silver")
       .outputMode("append")
-      .table("orders_silver"))
+      .toTable("orders_silver"))
 
 # COMMAND ----------
 
@@ -166,9 +175,9 @@ load_new_data()
       .writeStream
       .format("delta")
       .outputMode("complete")
-      .option("checkpointLocation", "dbfs:/mnt/demo/checkpoints/daily_customer_books")
+      .option("checkpointLocation", f"{checkpoints_bookstore}/daily_customer_books")
       .trigger(availableNow=True)
-      .table("daily_customer_books"))
+      .toTable("daily_customer_books"))
 
 # COMMAND ----------
 
