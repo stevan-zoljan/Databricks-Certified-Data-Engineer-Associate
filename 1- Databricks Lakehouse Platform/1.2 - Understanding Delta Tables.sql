@@ -8,10 +8,16 @@
 
 --USE CATALOG hive_metastore
 
+USE CATALOG workspace;
+USE SCHEMA scratch;
+
 -- COMMAND ----------
 
+DROP TABLE IF EXISTS employees;
 CREATE TABLE employees
-  (id INT, name STRING, salary DOUBLE);
+  (id INT, name STRING, salary DOUBLE)
+  USING DELTA
+  ;
 
 -- COMMAND ----------
 

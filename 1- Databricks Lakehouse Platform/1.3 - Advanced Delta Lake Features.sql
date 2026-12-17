@@ -5,6 +5,9 @@
 
 -- COMMAND ----------
 
+USE CATALOG workspace;
+USE SCHEMA scratch;
+
 DESCRIBE HISTORY employees
 
 -- COMMAND ----------
@@ -79,7 +82,7 @@ VACUUM employees
 
 -- COMMAND ----------
 
-VACUUM employees RETAIN 0 HOURS
+VACUUM employees RETAIN 1 HOURS
 
 -- COMMAND ----------
 
