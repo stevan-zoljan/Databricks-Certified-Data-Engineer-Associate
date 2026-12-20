@@ -17,7 +17,9 @@
 
 -- COMMAND ----------
 
-SELECT * FROM customers
+SELECT * 
+FROM customers
+LIMIT 5
 
 -- COMMAND ----------
 
@@ -27,6 +29,7 @@ DESCRIBE customers
 
 SELECT customer_id, profile:first_name, profile:address:country 
 FROM customers
+LIMIT 5
 
 -- COMMAND ----------
 
@@ -40,11 +43,14 @@ LIMIT 1
 
 -- COMMAND ----------
 
+
+-- You can unpack it here and let it drop down
 CREATE OR REPLACE TEMP VIEW parsed_customers AS
   SELECT customer_id, from_json(profile, schema_of_json('{"first_name":"Thomas","last_name":"Lane","gender":"Male","address":{"street":"06 Boulevard Victor Hugo","city":"Paris","country":"France"}}')) AS profile_struct
   FROM customers;
   
 SELECT * FROM parsed_customers
+LIMIT 5
 
 -- COMMAND ----------
 
@@ -54,6 +60,7 @@ DESCRIBE parsed_customers
 
 SELECT customer_id, profile_struct.first_name, profile_struct.address.country
 FROM parsed_customers
+LIMIT 5
 
 -- COMMAND ----------
 
@@ -61,12 +68,15 @@ CREATE OR REPLACE TEMP VIEW customers_final AS
   SELECT customer_id, profile_struct.*
   FROM parsed_customers;
   
-SELECT * FROM customers_final
+SELECT * 
+FROM customers_final
+LIMIT 5
 
 -- COMMAND ----------
 
 SELECT order_id, customer_id, books
 FROM orders
+LIMIT 5
 
 -- COMMAND ----------
 
@@ -77,6 +87,8 @@ FROM orders
 
 SELECT order_id, customer_id, explode(books) AS book 
 FROM orders
+WHERE order_id = 000000000004243
+LIMIT 5
 
 -- COMMAND ----------
 
@@ -90,6 +102,7 @@ SELECT customer_id,
   collect_set(books.book_id) AS books_set
 FROM orders
 GROUP BY customer_id
+LIMIT 10
 
 -- COMMAND ----------
 
@@ -104,6 +117,7 @@ SELECT customer_id,
   array_distinct(flatten(collect_set(books.book_id))) AS after_flatten
 FROM orders
 GROUP BY customer_id
+LIMIT 10
 
 -- COMMAND ----------
 
@@ -121,7 +135,8 @@ FROM (
 INNER JOIN books b
 ON o.book.book_id = b.book_id;
 
-SELECT * FROM orders_enriched
+SELECT * FROM orders_enriched 
+LIMIT 15
 
 -- COMMAND ----------
 
@@ -131,7 +146,7 @@ SELECT * FROM orders_enriched
 -- COMMAND ----------
 
 CREATE OR REPLACE TEMP VIEW orders_updates
-AS SELECT * FROM parquet.`${dataset.bookstore}/orders-new`;
+AS SELECT * FROM parquet.`/Volumes/workspace/default/bookstore_dataset/orders-new`;
 
 SELECT * FROM orders 
 UNION 
@@ -140,13 +155,13 @@ SELECT * FROM orders_updates
 -- COMMAND ----------
 
 SELECT * FROM orders 
-INTERSECT 
+INTERSECT --Exists in both
 SELECT * FROM orders_updates 
 
 -- COMMAND ----------
 
 SELECT * FROM orders 
-MINUS 
+MINUS --except in sql server i nelieve
 SELECT * FROM orders_updates 
 
 -- COMMAND ----------
@@ -171,4 +186,4 @@ SELECT * FROM (
   )
 );
 
-SELECT * FROM transactions
+SELECT * FROM transactions LIMIT 120

@@ -12,11 +12,12 @@
 -- COMMAND ----------
 
 CREATE TABLE orders AS
-SELECT * FROM parquet.`${dataset.bookstore}/orders`
+SELECT * FROM parquet.`/Volumes/workspace/default/bookstore_dataset/orders`
 
 -- COMMAND ----------
 
 SELECT * FROM orders
+LIMIT 10
 
 -- COMMAND ----------
 
@@ -26,7 +27,7 @@ SELECT * FROM orders
 -- COMMAND ----------
 
 CREATE OR REPLACE TABLE orders AS
-SELECT * FROM parquet.`${dataset.bookstore}/orders`
+SELECT * FROM parquet.`/Volumes/workspace/default/bookstore_dataset/orders`
 
 -- COMMAND ----------
 
@@ -35,7 +36,7 @@ DESCRIBE HISTORY orders
 -- COMMAND ----------
 
 INSERT OVERWRITE orders
-SELECT * FROM parquet.`${dataset.bookstore}/orders`
+SELECT * FROM parquet.`/Volumes/workspace/default/bookstore_dataset/orders`
 
 -- COMMAND ----------
 
@@ -44,7 +45,7 @@ DESCRIBE HISTORY orders
 -- COMMAND ----------
 
 INSERT OVERWRITE orders
-SELECT *, current_timestamp() FROM parquet.`${dataset.bookstore}/orders`
+SELECT *, current_timestamp() FROM parquet.`/Volumes/workspace/default/bookstore_dataset/orders`
 
 -- COMMAND ----------
 
@@ -54,7 +55,7 @@ SELECT *, current_timestamp() FROM parquet.`${dataset.bookstore}/orders`
 -- COMMAND ----------
 
 INSERT INTO orders
-SELECT * FROM parquet.`${dataset.bookstore}/orders-new`
+SELECT * FROM parquet.`/Volumes/workspace/default/bookstore_dataset/orders-new`
 
 -- COMMAND ----------
 
@@ -68,7 +69,7 @@ SELECT count(*) FROM orders
 -- COMMAND ----------
 
 CREATE OR REPLACE TEMP VIEW customers_updates AS 
-SELECT * FROM json.`${dataset.bookstore}/customers-json-new`;
+SELECT * FROM json.`/Volumes/workspace/default/bookstore_dataset/customers-json-new`;
 
 MERGE INTO customers c
 USING customers_updates u
@@ -83,7 +84,7 @@ CREATE OR REPLACE TEMP VIEW books_updates
    (book_id STRING, title STRING, author STRING, category STRING, price DOUBLE)
 USING CSV
 OPTIONS (
-  path = "${dataset.bookstore}/books-csv-new",
+  path = "/Volumes/workspace/default/bookstore_dataset/books-csv-new",
   header = "true",
   delimiter = ";"
 );

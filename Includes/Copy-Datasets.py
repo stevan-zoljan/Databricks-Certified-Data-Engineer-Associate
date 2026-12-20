@@ -143,8 +143,12 @@ def load_new_json_data(all=False):
 
 # COMMAND ----------
 
-<<<<<<< HEAD
+#<<<<<<< HEAD
 download_dataset(data_source_uri, dataset_bookstore)
-=======
+#=======
 download_dataset(data_source_uri, dataset_bookstore)
->>>>>>> origin/unity-catalog
+#>>>>>>> origin/unity-catalog
+
+# COMMAND ----------
+
+

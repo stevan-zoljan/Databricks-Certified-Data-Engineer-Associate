@@ -22,25 +22,28 @@
 
 -- COMMAND ----------
 
-SELECT * FROM json.`${dataset.bookstore}/customers-json/export_001.json`
+SELECT * FROM json.`/Volumes/workspace/default/bookstore_dataset/customers-json/export_001.json`
 
 -- COMMAND ----------
 
-SELECT * FROM json.`${dataset.bookstore}/customers-json/export_*.json`
+--All Json Files
+SELECT * FROM json.`/Volumes/workspace/default/bookstore_dataset/customers-json/export_*.json`
 
 -- COMMAND ----------
 
-SELECT * FROM json.`${dataset.bookstore}/customers-json`
+SELECT * FROM json.`/Volumes/workspace/default/bookstore_dataset/customers-json`
 
 -- COMMAND ----------
 
-SELECT count(*) FROM json.`${dataset.bookstore}/customers-json`
+SELECT count(*) FROM json.`/Volumes/workspace/default/bookstore_dataset/customers-json`
 
 -- COMMAND ----------
 
  SELECT *,
-    input_file_name() source_file
-  FROM json.`${dataset.bookstore}/customers-json`;
+    --input_file_name() source_file
+    _metadata.file_path
+  FROM json.`/Volumes/workspace/default/bookstore_dataset/customers-json`
+  LIMIT 10;
 
 -- COMMAND ----------
 
@@ -49,7 +52,8 @@ SELECT count(*) FROM json.`${dataset.bookstore}/customers-json`
 
 -- COMMAND ----------
 
-SELECT * FROM text.`${dataset.bookstore}/customers-json`
+SELECT * FROM text.`/Volumes/workspace/default/bookstore_dataset/customers-json`
+LIMIT 10
 
 -- COMMAND ----------
 
@@ -58,7 +62,7 @@ SELECT * FROM text.`${dataset.bookstore}/customers-json`
 
 -- COMMAND ----------
 
-SELECT * FROM binaryFile.`${dataset.bookstore}/customers-json`
+SELECT * FROM binaryFile.`/Volumes/workspace/default/bookstore_dataset/customers-json`
 
 -- COMMAND ----------
 
@@ -68,7 +72,7 @@ SELECT * FROM binaryFile.`${dataset.bookstore}/customers-json`
 
 -- COMMAND ----------
 
-SELECT * FROM csv.`${dataset.bookstore}/books-csv`
+SELECT * FROM csv.`/Volumes/workspace/default/bookstore_dataset/books-csv`
 
 -- COMMAND ----------
 
@@ -84,7 +88,7 @@ SELECT * FROM csv.`${dataset.bookstore}/books-csv`
 -- MAGIC dbutils.widgets.text("external_location", '<EXTERNAL-URL>/external_storage')
 -- MAGIC
 -- MAGIC external_location = dbutils.widgets.get("external_location")
--- MAGIC dbutils.fs.cp(f"{dataset_bookstore}/books-csv", f"{external_location}/books-csv", recurse=True)
+-- MAGIC dbutils.fs.cp(f"/Volumes/workspace/default/bookstore_dataset/books-csv", f"{external_location}/books-csv", recurse=True)
 
 -- COMMAND ----------
 
@@ -95,7 +99,7 @@ OPTIONS (
   header = "true",
   delimiter = ";"
 )
-LOCATION "${external_location}/books-csv"
+LOCATION "/Volumes/workspace/default/bookstore_dataset/books-csv"
 
 -- COMMAND ----------
 
@@ -109,7 +113,8 @@ SELECT * FROM books_csv
 
 -- COMMAND ----------
 
-DESCRIBE EXTENDED books_csv
+--DESCRIBE EXTENDED books_csv
+--The external table stuff was being problmeatic 20261219
 
 -- COMMAND ----------
 
@@ -155,14 +160,14 @@ SELECT COUNT(*) FROM books_csv
 -- COMMAND ----------
 
 CREATE TABLE customers AS
-SELECT * FROM json.`${dataset.bookstore}/customers-json`;
+SELECT * FROM json.`/Volumes/workspace/default/bookstore_dataset/customers-json`;
 
 DESCRIBE EXTENDED customers;
 
 -- COMMAND ----------
 
 CREATE TABLE books_unparsed AS
-SELECT * FROM csv.`${dataset.bookstore}/books-csv`;
+SELECT * FROM csv.`/Volumes/workspace/default/bookstore_dataset/books-csv`;
 
 SELECT * FROM books_unparsed;
 
@@ -172,7 +177,7 @@ CREATE TEMP VIEW books_tmp_vw
    (book_id STRING, title STRING, author STRING, category STRING, price DOUBLE)
 USING CSV
 OPTIONS (
-  path = "${dataset.bookstore}/books-csv/export_*.csv",
+  path = "/Volumes/workspace/default/bookstore_dataset/books-csv/export_*.csv",
   header = "true",
   delimiter = ";"
 );
@@ -185,3 +190,17 @@ SELECT * FROM books
 -- COMMAND ----------
 
 DESCRIBE EXTENDED books
+
+-- COMMAND ----------
+
+SELECT * FROM read_files(
+ '/Volumes/workspace/default/bookstore_dataset/books-csv/export_*.csv',
+ format => 'csv',
+ header => 'true',
+ delimiter => ';'
+);
+
+
+-- COMMAND ----------
+
+
